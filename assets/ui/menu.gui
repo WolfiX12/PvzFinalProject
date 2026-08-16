@@ -1,0 +1,40 @@
+MainScreen
+{
+    setView false
+
+    Frame Main
+    {
+        setView false
+
+        Image Background
+        {
+            setView false
+
+            texture "assets/buttons/play.jpg"
+
+            position 50% 50%
+            size 100% 100%
+        }
+
+        Button Play
+        {
+            setView false
+
+            position 50% 50%
+            size 40% 15%
+
+            aspect 1:1
+
+            texture "assets/buttons/play.jpg"
+        }
+
+        Text Title
+        {
+            setView false
+
+            position 50% 20%
+
+            text "PLANTS VS ZOMBIES"
+        }
+    }
+}
