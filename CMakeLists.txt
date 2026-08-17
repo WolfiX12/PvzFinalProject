@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 find_package(SFML 3 COMPONENTS Graphics Window System Audio REQUIRED)
 
-add_executable(PvzFinalProject include/main.cpp
+add_executable(PvzFinalProject main.cpp
         include/Grid.h
         include/Entity.h
         scr/Entity.cpp
@@ -23,7 +23,7 @@ add_executable(PvzFinalProject include/main.cpp
         include/Scene.hpp
         include/SceneManager.hpp
         include/MenuScene.hp
-        include/MenuScene.cpp
+        scr/MenuScene.cpp
         include/ButtonStyle.hpp
         include/UI/UITypes.hpp
         include/UI/UINode.hpp
@@ -39,7 +39,9 @@ add_executable(PvzFinalProject include/main.cpp
         include/UI/UIImage.hpp
         include/UI/UIButton.hpp
         include/UI/UIText.hpp
-        include/UI/UIFrame.hpp)
+        include/UI/UIFrame.hpp
+        include/GameScene.hp
+        scr/GameScene.cpp)
 
 
 target_link_libraries(PvzFinalProject PRIVATE SFML::Graphics SFML::Window SFML::System SFML::Audio)

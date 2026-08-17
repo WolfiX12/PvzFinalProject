@@ -36,103 +36,42 @@ public:
             );
     }
     void draw(sf::RenderWindow& window) override {
-
         if (!sprite) {
             return;
         }
 
-        constexpr float UI_WIDTH = 1920.f;
-        constexpr float UI_HEIGHT = 1080.f;
+        // Берем РЕАЛЬНЫЙ размер окна в пикселях
+        sf::Vector2u winSize = window.getSize();
+        float winWidth = static_cast<float>(winSize.x);
+        float winHeight = static_cast<float>(winSize.y);
 
+        // Считаем размер в процентах от реального окна
+        float width = winWidth * data.size.width;
+        float height = winHeight * data.size.height;
 
-        // ============================================
-        // РАЗМЕР В ВИРТУАЛЬНЫХ КООРДИНАТАХ
-        // ============================================
+        // Позиция центра относительно реального окна
+        const float centerX = winWidth * data.position.x;
+        const float centerY = winHeight * data.position.y;
 
-        float width =
-            UI_WIDTH * data.size.width;
-
-        float height =
-            UI_HEIGHT * data.size.height;
-
-
-        // ============================================
-        // ASPECT RATIO
-        // ============================================
-
-        // ============================================
-        // ASPECT RATIO
-        // ============================================
-
-        // ДОБАВЛЕНА ПРОВЕРКА data.hasAspect
-        if (data.hasAspect && data.aspectRatio > 0.f) {
-            const float ratio = data.aspectRatio;
-            const float widthByHeight = height * ratio;
-
-            if (widthByHeight <= width) {
-                width = widthByHeight;
-            }
-            else {
-                height = width / ratio;
-            }
-        }
-
-
-        // ============================================
-        // ПОЗИЦИЯ
-        // ============================================
-
-        const float centerX =
-            UI_WIDTH * data.position.x;
-
-        const float centerY =
-            UI_HEIGHT * data.position.y;
-
-
-        const sf::Vector2u textureSize =
-            texture.getSize();
-
-        if (
-            textureSize.x == 0 ||
-            textureSize.y == 0
-        ) {
+        const sf::Vector2u textureSize = texture.getSize();
+        if (textureSize.x == 0 || textureSize.y == 0) {
             return;
         }
 
-
-        // ============================================
-        // SPRITE
-        // ============================================
-
         sprite->setOrigin({
-            static_cast<float>(
-                textureSize.x
-            ) / 2.f,
-
-            static_cast<float>(
-                textureSize.y
-            ) / 2.f
+            static_cast<float>(textureSize.x) / 2.f,
+            static_cast<float>(textureSize.y) / 2.f
         });
-
 
         sprite->setScale({
-            width /
-                static_cast<float>(
-                    textureSize.x
-                ),
-
-            height /
-                static_cast<float>(
-                    textureSize.y
-                )
+            width / static_cast<float>(textureSize.x),
+            height / static_cast<float>(textureSize.y)
         });
-
 
         sprite->setPosition({
             centerX,
             centerY
         });
-
 
         window.draw(*sprite);
     }

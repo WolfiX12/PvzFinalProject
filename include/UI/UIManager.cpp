@@ -6,7 +6,12 @@
 #include "UIText.hpp"
 
 #include <iostream>
+#include <utility>
 
+
+// =========================================================
+// CREATE ELEMENT
+// =========================================================
 
 std::unique_ptr<UIElement>
 UIManager::createElement(
@@ -17,12 +22,8 @@ UIManager::createElement(
         node.getData();
 
 
-    std::unique_ptr<UIElement>
-        element;
-
-
     // =====================================================
-    // MainScreen
+    // MAIN SCREEN
     // =====================================================
 
     if (
@@ -46,6 +47,7 @@ UIManager::createElement(
                     *child
                 );
 
+
             if (childElement) {
 
                 frame->addChild(
@@ -60,7 +62,7 @@ UIManager::createElement(
 
 
     // =====================================================
-    // Frame
+    // FRAME
     // =====================================================
 
     if (
@@ -84,6 +86,7 @@ UIManager::createElement(
                     *child
                 );
 
+
             if (childElement) {
 
                 frame->addChild(
@@ -98,7 +101,7 @@ UIManager::createElement(
 
 
     // =====================================================
-    // Button
+    // BUTTON
     // =====================================================
 
     if (
@@ -113,7 +116,7 @@ UIManager::createElement(
 
 
     // =====================================================
-    // Image
+    // IMAGE
     // =====================================================
 
     if (
@@ -128,7 +131,7 @@ UIManager::createElement(
 
 
     // =====================================================
-    // Text
+    // TEXT
     // =====================================================
 
     if (
@@ -172,8 +175,8 @@ bool UIManager::load(
 
 
         return true;
-
     }
+
     catch (
         const std::exception& e
     ) {
@@ -185,6 +188,27 @@ bool UIManager::load(
 
         return false;
     }
+}
+
+
+// =========================================================
+// BUTTON CALLBACK
+// =========================================================
+
+bool UIManager::setButtonCallback(
+    const std::string& name,
+    std::function<void()> callback
+) {
+
+    if (!runtimeRoot) {
+        return false;
+    }
+
+
+    return runtimeRoot->connectButton(
+        name,
+        std::move(callback)
+    );
 }
 
 
@@ -207,27 +231,38 @@ void UIManager::update(
 // =========================================================
 // EVENTS
 // =========================================================
+
 void UIManager::handleEvent(
     const sf::Event& event,
     sf::RenderWindow& window
 ) {
+
     if (!runtimeRoot) {
         return;
     }
 
+
     updateView(window);
+
 
     const sf::View previousView =
         window.getView();
 
-    window.setView(uiView);
+
+    window.setView(
+        uiView
+    );
+
 
     runtimeRoot->handleEvent(
         event,
         window
     );
 
-    window.setView(previousView);
+
+    window.setView(
+        previousView
+    );
 }
 
 
@@ -243,111 +278,58 @@ void UIManager::draw(
         return;
     }
 
+
     updateView(window);
+
 
     const sf::View previousView =
         window.getView();
 
-    window.setView(uiView);
 
-    runtimeRoot->draw(window);
+    window.setView(
+        uiView
+    );
 
-    window.setView(previousView);
+
+    runtimeRoot->draw(
+        window
+    );
+
+
+    window.setView(
+        previousView
+    );
 }
+
+
+// =========================================================
+// VIEW
+// =========================================================
 
 void UIManager::updateView(
     const sf::RenderWindow& window
 ) {
+
     const sf::Vector2u size =
         window.getSize();
 
-    if (size == lastWindowSize) {
-        return;
-    }
 
-    lastWindowSize = size;
-
-    // ============================================
-    // ВИРТУАЛЬНОЕ РАЗРЕШЕНИЕ UI
-    // ============================================
-
-    constexpr float UI_WIDTH = 1920.f;
-    constexpr float UI_HEIGHT = 1080.f;
-
-
-    // View всегда 800x600
     uiView.setCenter({
-        UI_WIDTH / 2.f,
-        UI_HEIGHT / 2.f
+        static_cast<float>(size.x) / 2.f,
+        static_cast<float>(size.y) / 2.f
     });
+
 
     uiView.setSize({
-        UI_WIDTH,
-        UI_HEIGHT
+        static_cast<float>(size.x),
+        static_cast<float>(size.y)
     });
-
-
-    // ============================================
-    // СОХРАНЯЕМ ПРОПОРЦИИ
-    // ============================================
-
-    const float windowRatio =
-        static_cast<float>(size.x) /
-        static_cast<float>(size.y);
-
-    const float uiRatio =
-        UI_WIDTH / UI_HEIGHT;
-
-
-    sf::FloatRect viewport;
-
-
-    if (windowRatio > uiRatio) {
-
-        // Окно шире UI
-        //
-        // например:
-        // 1920x1080
-        //
-        // UI остаётся 800x600
-        // по центру
-
-        const float width =
-            uiRatio / windowRatio;
-
-        viewport = sf::FloatRect(
-     {
-         (1.f - width) / 2.f,
-         0.f
-     },
-     {
-         width,
-         1.f
-     }
- );
-
-    }
-    else {
-
-        // Окно выше/уже UI
-
-        const float height =
-            windowRatio / uiRatio;
-
-        viewport = sf::FloatRect(
-     {
-         0.f,
-         (1.f - height) / 2.f
-     },
-     {
-         1.f,
-         height
-     }
- );
-    }
 
 
     uiView.setViewport(
-        viewport
+        sf::FloatRect(
+            {0.f, 0.f},
+            {1.f, 1.f}
+        )
     );
 }

@@ -1,7 +1,9 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 
-#include "UI/UIManager.hpp"
+#include "include/SceneManager.hpp"
+#include "include/SoundManager.hpp"
+#include "include/MenuScene.hp"
 
 int main() {
 
@@ -9,29 +11,36 @@ int main() {
     // ОКНО
     // ============================================
 
+    auto desktop = sf::VideoMode::getDesktopMode();
+
     sf::RenderWindow window(
-        sf::VideoMode({800, 600}),
-        "Plants vs Zombies"
+        desktop,
+        "Plants vs Zombies",
+        sf::State::Windowed
     );
 
     window.setFramerateLimit(60);
 
 
     // ============================================
-    // UI
+    // ГЛОБАЛЬНЫЕ СИСТЕМЫ
     // ============================================
 
-    UIManager uiManager;
+    SoundManager soundManager;
 
-    if (!uiManager.load(
-        "assets/ui/menu.gui"
-    )) {
+    SceneManager sceneManager;
 
-        std::cerr
-            << "Failed to load GUI\n";
 
-        return 1;
-    }
+    // ============================================
+    // МЕНЮ
+    // ============================================
+
+    sceneManager.changeScene(
+        new MenuScene(
+            &sceneManager,
+            &soundManager
+        )
+    );
 
 
     // ============================================
@@ -60,6 +69,7 @@ int main() {
                 window.pollEvent()
         ) {
 
+            // Закрытие окна
             if (
                 event->is<
                     sf::Event::Closed
@@ -69,7 +79,35 @@ int main() {
             }
 
 
-            uiManager.handleEvent(
+            // Изменение размера окна
+            if (
+                const auto* resized =
+                    event->getIf<
+                        sf::Event::Resized
+                    >()
+            ) {
+
+                sf::View view(
+                    sf::FloatRect(
+                        {0.f, 0.f},
+                        {
+                            static_cast<float>(
+                                resized->size.x
+                            ),
+
+                            static_cast<float>(
+                                resized->size.y
+                            )
+                        }
+                    )
+                );
+
+                window.setView(view);
+            }
+
+
+            // Передаём событие активной сцене
+            sceneManager.handleEvent(
                 *event,
                 window
             );
@@ -80,7 +118,7 @@ int main() {
         // UPDATE
         // ----------------------------------------
 
-        uiManager.update(dt);
+        sceneManager.update(dt);
 
 
         // ----------------------------------------
@@ -91,11 +129,7 @@ int main() {
             sf::Color(50, 150, 50)
         );
 
-
-        uiManager.draw(
-            window
-        );
-
+        sceneManager.draw(window);
 
         window.display();
     }

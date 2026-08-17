@@ -1,63 +1,63 @@
-#pragma once
+    #pragma once
 
-#include "UITypes.hpp"
+    #include "UITypes.hpp"
 
-#include <memory>
-#include <string>
-#include <vector>
+    #include <memory>
+    #include <string>
+    #include <vector>
 
-class UINode {
-private:
-    UIElementType type;
-    UIElementData data;
+    class UINode {
+    private:
+        UIElementType type;
+        UIElementData data;
 
-    UINode* parent = nullptr;
+        UINode* parent = nullptr;
 
-    std::vector<std::unique_ptr<UINode>> children;
+        std::vector<std::unique_ptr<UINode>> children;
 
-public:
+    public:
 
-    UINode(
-        UIElementType type,
-        const std::string& name
-    )
-        : type(type) {
-        data.name = name;
-    }
+        UINode(
+            UIElementType type,
+            const std::string& name
+        )
+            : type(type) {
+            data.name = name;
+        }
 
-    UIElementType getType() const {
-        return type;
-    }
+        UIElementType getType() const {
+            return type;
+        }
 
-    UIElementData& getData() {
-        return data;
-    }
+        UIElementData& getData() {
+            return data;
+        }
 
-    const UIElementData& getData() const {
-        return data;
-    }
+        const UIElementData& getData() const {
+            return data;
+        }
 
-    UINode* getParent() const {
-        return parent;
-    }
+        UINode* getParent() const {
+            return parent;
+        }
 
-    UINode* addChild(
-        std::unique_ptr<UINode> child
-    ) {
-        child->parent = this;
+        UINode* addChild(
+            std::unique_ptr<UINode> child
+        ) {
+            child->parent = this;
 
-        UINode* result = child.get();
+            UINode* result = child.get();
 
-        children.push_back(
-            std::move(child)
-        );
+            children.push_back(
+                std::move(child)
+            );
 
-        return result;
-    }
+            return result;
+        }
 
-    const std::vector<
-        std::unique_ptr<UINode>
-    >& getChildren() const {
-        return children;
-    }
-};
+        const std::vector<
+            std::unique_ptr<UINode>
+        >& getChildren() const {
+            return children;
+        }
+    };

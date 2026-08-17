@@ -1,0 +1,262 @@
+#pragma once
+
+#include "Scene.hpp"
+
+#include <SFML/Graphics.hpp>
+
+#include <vector>
+#include <memory>
+#include <random>
+
+class SceneManager;
+class SoundManager;
+
+class GameScene : public Scene {
+
+private:
+    SceneManager* sceneMgr = nullptr;
+    SoundManager* soundMgr = nullptr;
+
+
+    // =====================================================
+    // ИГРОВОЕ ПОЛЕ
+    // =====================================================
+
+    static constexpr int ROWS = 5;
+    static constexpr int COLS = 9;
+
+    sf::Vector2f boardPosition;
+    sf::Vector2f cellSize;
+
+
+    // =====================================================
+    // РАСТЕНИЯ
+    // =====================================================
+
+    struct PlantData {
+
+        int row;
+        int col;
+
+        float shootTimer = 0.f;
+
+        bool alive = true;
+
+        sf::Sprite sprite;
+        sf::Texture texture;
+
+        PlantData(
+            int row,
+            int col,
+            const sf::Texture& tex
+        )
+            : row(row),
+              col(col),
+              sprite(tex)
+        {
+        }
+    };
+
+    std::vector<
+        std::unique_ptr<PlantData>
+    > plants;
+
+
+    // =====================================================
+    // ЗОМБИ
+    // =====================================================
+
+    struct ZombieData {
+
+        int row;
+
+        float x;
+
+        float hp = 100.f;
+
+        float speed = 35.f;
+
+        bool alive = true;
+
+        sf::Sprite sprite;
+        sf::Texture texture;
+
+        ZombieData(
+            int row,
+            float x,
+            const sf::Texture& tex
+        )
+            : row(row),
+              x(x),
+              sprite(tex)
+        {
+        }
+    };
+
+    std::vector<
+        std::unique_ptr<ZombieData>
+    > zombies;
+
+
+    // =====================================================
+    // ГОРОШИНЫ
+    // =====================================================
+
+    struct PeaData {
+
+        int row;
+
+        sf::Vector2f position;
+
+        float speed = 300.f;
+
+        float damage = 25.f;
+
+        bool alive = true;
+
+        sf::CircleShape shape;
+
+        PeaData(
+            int row,
+            sf::Vector2f position
+        )
+            : row(row),
+              position(position)
+        {
+            shape.setRadius(7.f);
+            shape.setFillColor(
+                sf::Color(80, 220, 80)
+            );
+        }
+    };
+
+    std::vector<PeaData> peas;
+
+
+    // =====================================================
+    // ТЕКСТУРЫ
+    // =====================================================
+
+    sf::Texture backgroundTexture;
+    sf::Sprite backgroundSprite;
+
+    sf::Texture peashooterTexture;
+    sf::Texture zombieTexture;
+
+    sf::Texture buttonTexture;
+
+
+    // =====================================================
+    // ВЫБОР РАСТЕНИЯ
+    // =====================================================
+
+    bool selectingPeashooter = false;
+
+    sf::Sprite previewSprite;
+
+    bool previewValid = false;
+
+    int previewRow = -1;
+    int previewCol = -1;
+
+
+    // =====================================================
+    // GAME OVER
+    // =====================================================
+
+    bool gameOver = false;
+
+    sf::Font font;
+
+    sf::Text gameOverText;
+
+    sf::Text plantButtonText;
+
+
+    // =====================================================
+    // SPAWN
+    // =====================================================
+
+    float zombieSpawnTimer = 0.f;
+
+    float zombieSpawnDelay = 3.f;
+
+    std::mt19937 rng;
+
+
+private:
+
+    void updateBoard(
+        sf::RenderWindow& window
+    );
+
+    void updatePreview(
+        sf::RenderWindow& window
+    );
+
+    void spawnZombie();
+
+    void updateZombies(
+        float dt
+    );
+
+    void updatePlants(
+        float dt
+    );
+
+    void updatePeas(
+        float dt
+    );
+
+    void checkCollisions();
+
+    void placePeashooter(
+        int row,
+        int col
+    );
+
+    bool isCellOccupied(
+        int row,
+        int col
+    ) const;
+
+    sf::Vector2f cellCenter(
+        int row,
+        int col
+    ) const;
+
+    void loseGame();
+
+    void restartGame();
+
+
+public:
+
+    GameScene(
+        SceneManager* sm,
+        SoundManager* snd
+    );
+
+    ~GameScene() override;
+
+
+    void handleEvent(
+        const sf::Event& event,
+        sf::RenderWindow& window
+    ) override;
+
+
+    void update(
+        float dt
+    ) override;
+
+
+    void draw(
+        sf::RenderWindow& window
+    ) override;
+
+
+    void onEnter() override;
+
+    void onExit() override;
+};

@@ -1,42 +1,50 @@
 #pragma once
+
 #include "Scene.hpp"
 
 class SceneManager {
 private:
-    Scene* currentScene; // Указатель на активную сцену (Полиморфизм)
+    Scene* currentScene = nullptr;
 
 public:
-    SceneManager() : currentScene(nullptr) {}
-    
     ~SceneManager() {
-        if (currentScene) {
-            currentScene->onExit(); // Вызываем перед смертью
-            delete currentScene;
-        }
+        delete currentScene;
     }
 
     void changeScene(Scene* newScene) {
-        if (currentScene != nullptr) {
-            currentScene->onExit(); // Завершаем текущую сцену
+        if (currentScene) {
+            currentScene->onExit();
             delete currentScene;
         }
 
         currentScene = newScene;
 
-        if (currentScene != nullptr) {
-            currentScene->onEnter(); // Запускаем новую сцену!
+        if (currentScene) {
+            currentScene->onEnter();
         }
     }
 
-    void handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
-        if (currentScene) currentScene->handleEvent(event, window);
+    void handleEvent(
+        const sf::Event& event,
+        sf::RenderWindow& window
+    ) {
+        if (currentScene) {
+            currentScene->handleEvent(
+                event,
+                window
+            );
+        }
     }
 
     void update(float dt) {
-        if (currentScene) currentScene->update(dt);
+        if (currentScene) {
+            currentScene->update(dt);
+        }
     }
 
     void draw(sf::RenderWindow& window) {
-        if (currentScene) currentScene->draw(window);
+        if (currentScene) {
+            currentScene->draw(window);
+        }
     }
 };

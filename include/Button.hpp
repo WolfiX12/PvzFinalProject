@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-
 #include <cmath>
 #include <optional>
 #include <string>
@@ -14,40 +13,17 @@ class Button {
 private:
 
     // =====================================================
-    // ВИРТУАЛЬНОЕ РАЗРЕШЕНИЕ UI
+    // ПОЗИЦИЯ И РАЗМЕР (В ДОЛЯХ ОТ ОКНА: от 0.0 до 1.0)
     // =====================================================
-
-    static constexpr float UI_WIDTH = 800.f;
-    static constexpr float UI_HEIGHT = 600.f;
-
-
-    // =====================================================
-    // ПОЗИЦИЯ И РАЗМЕР
-    // =====================================================
-
-    // Центр кнопки:
-    // 0.0 = начало
-    // 0.5 = центр
-    // 1.0 = конец
 
     sf::Vector2f relPos;
-
-
-    // Максимальный размер:
-    // 0.4 = 40% виртуальной ширины
-    // 0.1 = 10% виртуальной высоты
-
     sf::Vector2f relSize;
-
 
     // =====================================================
     // ASPECT RATIO
     // =====================================================
 
-    // nullopt = aspect не используется
-
     std::optional<float> aspectRatio;
-
 
     // =====================================================
     // ВИД
@@ -55,36 +31,20 @@ private:
 
     sf::RectangleShape shape;
 
-
-    // Картинка кнопки
-
     std::optional<sf::Texture> texture;
     std::optional<sf::Sprite> sprite;
 
-
     // =====================================================
-    // СТИЛЬ
+    // СТИЛЬ И СОСТОЯНИЯ
     // =====================================================
 
     ButtonStyle style;
 
-
-    // =====================================================
-    // СОСТОЯНИЯ
-    // =====================================================
-
     bool hovered = false;
     bool pressed = false;
 
-
-    // =====================================================
-    // АНИМАЦИЯ
-    // =====================================================
-
     float currentScale = 1.f;
 
-
-private:
 
     // =====================================================
     // ANIMATION
@@ -92,116 +52,58 @@ private:
 
     void updateAnimation(float dt) {
 
-        float targetScale =
-            style.normalScale;
+        float targetScale = style.normalScale;
 
-
-        if (
-            pressed &&
-            style.pressAnimation
-        ) {
-
-            targetScale =
-                style.pressedScale;
+        if (pressed && style.pressAnimation) {
+            targetScale = style.pressedScale;
+        }
+        else if (hovered && style.hoverAnimation) {
+            targetScale = style.hoverScale;
         }
 
-        else if (
-            hovered &&
-            style.hoverAnimation
-        ) {
+        const float difference = targetScale - currentScale;
 
-            targetScale =
-                style.hoverScale;
-        }
+        currentScale += difference * style.animationSpeed * dt;
 
-
-        const float difference =
-            targetScale -
-            currentScale;
-
-
-        currentScale +=
-            difference *
-            style.animationSpeed *
-            dt;
-
-
-        if (
-            std::abs(difference) <
-            0.001f
-        ) {
-
-            currentScale =
-                targetScale;
+        if (std::abs(difference) < 0.001f) {
+            currentScale = targetScale;
         }
     }
 
 
     // =====================================================
-    // SIZE
+    // SIZE (на основе реального размера окна)
     // =====================================================
 
-    sf::Vector2f calculateSize() const {
+    sf::Vector2f calculateSize(float winWidth, float winHeight) const {
 
-        float width =
-            UI_WIDTH *
-            relSize.x;
+        float width = winWidth * relSize.x;
+        float height = winHeight * relSize.y;
 
+        if (aspectRatio.has_value() && aspectRatio.value() > 0.f) {
+            const float ratio = aspectRatio.value();
+            const float widthByHeight = height * ratio;
 
-        float height =
-            UI_HEIGHT *
-            relSize.y;
-
-
-        // =============================================
-        // ASPECT
-        // =============================================
-
-        if (
-            aspectRatio.has_value() &&
-            aspectRatio.value() > 0.f
-        ) {
-
-            const float ratio =
-                aspectRatio.value();
-
-
-            const float widthByHeight =
-                height * ratio;
-
-
-            if (
-                widthByHeight <= width
-            ) {
-
-                width =
-                    widthByHeight;
-
+            if (widthByHeight <= width) {
+                width = widthByHeight;
             }
             else {
-
-                height =
-                    width / ratio;
+                height = width / ratio;
             }
         }
 
-
-        return {
-            width,
-            height
-        };
+        return {width, height};
     }
 
 
     // =====================================================
-    // CENTER
+    // CENTER (на основе реального размера окна)
     // =====================================================
 
-    sf::Vector2f getCenter() const {
-
+    sf::Vector2f getCenter(float winWidth, float winHeight) const {
         return {
-            UI_WIDTH * relPos.x,
-            UI_HEIGHT * relPos.y
+            winWidth * relPos.x,
+            winHeight * relPos.y
         };
     }
 
@@ -210,104 +112,47 @@ private:
     // UPDATE SHAPE
     // =====================================================
 
-    void updateShape() {
+    void updateShape(float winWidth, float winHeight) {
 
-        const sf::Vector2f baseSize =
-            calculateSize();
+        const sf::Vector2f baseSize = calculateSize(winWidth, winHeight);
+        const sf::Vector2f center = getCenter(winWidth, winHeight);
 
-
-        const sf::Vector2f center =
-            getCenter();
-
-
-        const float width =
-            baseSize.x *
-            currentScale;
-
-
-        const float height =
-            baseSize.y *
-            currentScale;
-
+        const float width = baseSize.x * currentScale;
+        const float height = baseSize.y * currentScale;
 
         // =============================================
         // IMAGE BUTTON
         // =============================================
 
-        if (
-            sprite.has_value()
-        ) {
+        if (sprite.has_value()) {
+            sf::Sprite& currentSprite = sprite.value();
+            const sf::Vector2u textureSize = texture->getSize();
 
-            sf::Sprite& currentSprite =
-                sprite.value();
-
-
-            const sf::Vector2u textureSize =
-                texture->getSize();
-
-
-            if (
-                textureSize.x == 0 ||
-                textureSize.y == 0
-            ) {
+            if (textureSize.x == 0 || textureSize.y == 0) {
                 return;
             }
 
-
             currentSprite.setOrigin({
-
-                static_cast<float>(
-                    textureSize.x
-                ) / 2.f,
-
-                static_cast<float>(
-                    textureSize.y
-                ) / 2.f
+                static_cast<float>(textureSize.x) / 2.f,
+                static_cast<float>(textureSize.y) / 2.f
             });
-
 
             currentSprite.setScale({
-
-                width /
-                    static_cast<float>(
-                        textureSize.x
-                    ),
-
-                height /
-                    static_cast<float>(
-                        textureSize.y
-                    )
+                width / static_cast<float>(textureSize.x),
+                height / static_cast<float>(textureSize.y)
             });
 
-
-            currentSprite.setPosition(
-                center
-            );
-
-
+            currentSprite.setPosition(center);
             return;
         }
-
 
         // =============================================
         // NORMAL BUTTON
         // =============================================
 
-        shape.setSize({
-            width,
-            height
-        });
-
-
-        shape.setOrigin({
-            width / 2.f,
-            height / 2.f
-        });
-
-
-        shape.setPosition(
-            center
-        );
+        shape.setSize({width, height});
+        shape.setOrigin({width / 2.f, height / 2.f});
+        shape.setPosition(center);
     }
 
 
@@ -315,23 +160,11 @@ private:
     // GET BOUNDS
     // =====================================================
 
-    bool contains(
-        const sf::Vector2f& point
-    ) const {
-
-        if (
-            sprite.has_value()
-        ) {
-
-            return sprite
-                ->getGlobalBounds()
-                .contains(point);
+    bool contains(const sf::Vector2f& point) const {
+        if (sprite.has_value()) {
+            return sprite->getGlobalBounds().contains(point);
         }
-
-
-        return shape
-            .getGlobalBounds()
-            .contains(point);
+        return shape.getGlobalBounds().contains(point);
     }
 
 
@@ -345,52 +178,29 @@ public:
 
 
     // =====================================================
-    // CONSTRUCTOR
+    // CONSTRUCTORS
     // =====================================================
 
-    Button(
-      sf::Vector2f pos,
-      sf::Vector2f size,
-      std::optional<float> ratio
-    )
-      : relPos(pos),
-        relSize(size),
-        aspectRatio(ratio) {
+    Button(sf::Vector2f pos, sf::Vector2f size, std::optional<float> ratio)
+        : relPos(pos),
+          relSize(size),
+          aspectRatio(ratio) {
 
-        shape.setFillColor(
-            style.normalColor
-        );
+        shape.setFillColor(style.normalColor);
     }
 
-
-    // =====================================================
-    // CONSTRUCTOR + ASPECT
-    // =====================================================
-
-    Button(
-        sf::Vector2f pos,
-        sf::Vector2f size,
-        float ratio
-    )
+    Button(sf::Vector2f pos, sf::Vector2f size, float ratio)
         : relPos(pos),
           relSize(size) {
-
-        // ВАЖНО:
-        // ratio <= 0 означает,
-        // что aspect НЕ используется.
 
         if (ratio > 0.f) {
             aspectRatio = ratio;
         }
         else {
-            aspectRatio =
-                std::nullopt;
+            aspectRatio = std::nullopt;
         }
 
-
-        shape.setFillColor(
-            style.normalColor
-        );
+        shape.setFillColor(style.normalColor);
     }
 
 
@@ -398,31 +208,15 @@ public:
     // TEXTURE
     // =====================================================
 
-    bool setTexture(
-        const std::string& filename
-    ) {
-
+    bool setTexture(const std::string& filename) {
         sf::Texture newTexture;
 
-
-        if (
-            !newTexture.loadFromFile(
-                filename
-            )
-        ) {
-
+        if (!newTexture.loadFromFile(filename)) {
             return false;
         }
 
-
-        texture =
-            std::move(newTexture);
-
-
-        sprite.emplace(
-            texture.value()
-        );
-
+        texture = std::move(newTexture);
+        sprite.emplace(texture.value());
 
         return true;
     }
@@ -432,17 +226,9 @@ public:
     // STYLE
     // =====================================================
 
-    void setStyle(
-        const ButtonStyle& newStyle
-    ) {
-
-        style =
-            newStyle;
-
-
-        shape.setFillColor(
-            style.normalColor
-        );
+    void setStyle(const ButtonStyle& newStyle) {
+        style = newStyle;
+        shape.setFillColor(style.normalColor);
     }
 
 
@@ -450,10 +236,7 @@ public:
     // UPDATE
     // =====================================================
 
-    void update(
-        float dt
-    ) {
-
+    void update(float dt) {
         updateAnimation(dt);
     }
 
@@ -462,93 +245,33 @@ public:
     // EVENTS
     // =====================================================
 
-    void handleEvent(
-        const sf::Event& event,
-        const sf::RenderWindow& window
-    ) {
+    void handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
 
-        // =============================================
         // MOUSE MOVE
-        // =============================================
-
-        if (
-            const auto* mouseMoved =
-                event.getIf<
-                    sf::Event::MouseMoved
-                >()
-        ) {
-
-            const sf::Vector2f mousePosition =
-                window.mapPixelToCoords(
-                    mouseMoved->position
-                );
-
-
-            hovered =
-                contains(
-                    mousePosition
-                );
+        if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>()) {
+            const sf::Vector2f mousePosition = window.mapPixelToCoords(mouseMoved->position);
+            hovered = contains(mousePosition);
         }
 
-
-        // =============================================
         // MOUSE PRESS
-        // =============================================
+        if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>()) {
+            if (mousePressed->button == sf::Mouse::Button::Left) {
+                const sf::Vector2f mousePosition = window.mapPixelToCoords({
+                    mousePressed->position.x,
+                    mousePressed->position.y
+                });
 
-        if (
-            const auto* mousePressed =
-                event.getIf<
-                    sf::Event::MouseButtonPressed
-                >()
-        ) {
-
-            if (
-                mousePressed->button ==
-                sf::Mouse::Button::Left
-            ) {
-
-                const sf::Vector2f mousePosition =
-                    window.mapPixelToCoords({
-                        mousePressed->position.x,
-                        mousePressed->position.y
-                    });
-
-
-                if (
-                    contains(
-                        mousePosition
-                    )
-                ) {
-
+                if (contains(mousePosition)) {
                     pressed = true;
                 }
             }
         }
 
-
-        // =============================================
         // MOUSE RELEASE
-        // =============================================
-
-        if (
-            const auto* mouseReleased =
-                event.getIf<
-                    sf::Event::MouseButtonReleased
-                >()
-        ) {
-
-            if (
-                mouseReleased->button ==
-                sf::Mouse::Button::Left
-            ) {
-
-                const bool shouldClick =
-                    pressed &&
-                    hovered;
-
-
+        if (const auto* mouseReleased = event.getIf<sf::Event::MouseButtonReleased>()) {
+            if (mouseReleased->button == sf::Mouse::Button::Left) {
+                const bool shouldClick = pressed && hovered;
                 pressed = false;
-
 
                 if (shouldClick) {
                     onClick.emit();
@@ -562,27 +285,20 @@ public:
     // DRAW
     // =====================================================
 
-    void draw(
-        sf::RenderWindow& window
-    ) {
+    void draw(sf::RenderWindow& window) {
+        // Берем реальный размер окна в пикселях каждый кадр
+        sf::Vector2u winSize = window.getSize();
+        float winWidth = static_cast<float>(winSize.x);
+        float winHeight = static_cast<float>(winSize.y);
 
-        updateShape();
+        // Передаем размеры в форму для динамического пересчета
+        updateShape(winWidth, winHeight);
 
-
-        if (
-            sprite.has_value()
-        ) {
-
-            window.draw(
-                sprite.value()
-            );
-
+        if (sprite.has_value()) {
+            window.draw(sprite.value());
             return;
         }
 
-
-        window.draw(
-            shape
-        );
+        window.draw(shape);
     }
 };

@@ -1,24 +1,49 @@
 #pragma once
+
 #include "Scene.hpp"
-#include "Button.hpp"
-#include "SceneManager.hpp"
-#include "SoundManager.hpp"
-#include <vector>
+#include "UI/UIManager.hpp"
+
+class SceneManager;
+class SoundManager;
 
 class MenuScene : public Scene {
+
 private:
-    std::vector<Button*> buttons;
-    SceneManager* sceneMgr;
-    SoundManager* soundMgr;
+
+    SceneManager* sceneMgr = nullptr;
+
+    SoundManager* soundMgr = nullptr;
+
+    UIManager uiManager;
+
 
 public:
-    MenuScene(SceneManager* sm, SoundManager* snd);
+
+    MenuScene(
+        SceneManager* sm,
+        SoundManager* snd
+    );
+
     ~MenuScene() override;
 
-    void handleEvent(const sf::Event& event, const sf::RenderWindow& window) override;
-    void update(float dt) override;
-    void draw(sf::RenderWindow& window) override;
+
+    void handleEvent(
+        const sf::Event& event,
+        sf::RenderWindow& window
+    ) override;
+
+
+    void update(
+        float dt
+    ) override;
+
+
+    void draw(
+        sf::RenderWindow& window
+    ) override;
+
 
     void onEnter() override;
+
     void onExit() override;
 };
